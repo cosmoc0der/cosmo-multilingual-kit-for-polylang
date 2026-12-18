@@ -124,6 +124,14 @@ final class Slugs {
 		$target = 0;
 		$post   = get_page_by_path( $path, OBJECT, $post_type );
 
+		// An image uploaded under the post's slug matches the page rule first; core then swaps in
+		// a post with that slug, but in whatever language it finds, so /en/<slug>/ bounced to RU.
+		if ( $post instanceof \WP_Post && $post->post_type === 'attachment' && $query->is_single ) {
+			self::resolve_single_language( $query, 'post', $query_var, $path, $language );
+
+			return;
+		}
+
 		if ( $post instanceof \WP_Post ) {
 			$post_language = pll_get_post_language( $post->ID, 'slug' );
 
