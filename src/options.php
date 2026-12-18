@@ -309,13 +309,14 @@ final class Options {
 	/**
 	 * A cleared top-level field falls back like a never saved one, but a cleared
 	 * cell of a translated repeater does not, or the rows of two languages would mix.
+	 * A repeater or flexible content without saved rows loads as false.
 	 */
 	private static function is_empty( $value, array $field ): bool {
 		if ( $value === null ) {
 			return true;
 		}
 
-		if ( $value !== '' && $value !== [] ) {
+		if ( $value !== '' && $value !== [] && $value !== false ) {
 			return false;
 		}
 
