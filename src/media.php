@@ -58,7 +58,10 @@ final class Media {
 	public static function save( $post, $attachment ) {
 		foreach ( array_keys( Config::secondary_languages() ) as $slug ) {
 			if ( isset( $attachment[ 'alt_' . $slug ] ) ) {
-				update_post_meta( $post['ID'], self::META . $slug, sanitize_text_field( $attachment[ 'alt_' . $slug ] ) );
+				// Same cleanup as core's own alt: sanitize_text_field() takes "%18" for a URL code and drops it.
+				$alt = wp_strip_all_tags( wp_unslash( $attachment[ 'alt_' . $slug ] ), true );
+
+				update_post_meta( $post['ID'], self::META . $slug, wp_slash( $alt ) );
 			}
 		}
 

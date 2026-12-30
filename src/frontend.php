@@ -22,7 +22,6 @@ final class Frontend {
 		add_filter( 'redirect_canonical', [ self::class, 'keep_not_found' ] );
 		add_action( 'template_redirect', [ self::class, 'redirect_untranslated_front' ] );
 		add_filter( 'home_url', [ self::class, 'untranslated_front_home' ], 20, 2 );
-		add_action( 'admin_bar_menu', [ self::class, 'fix_admin_bar_edit_link' ], 90 );
 	}
 
 	/**
@@ -365,6 +364,31 @@ final class Frontend {
 		return $data;
 	}
 
+	/**
+	 * Drafts and scheduled posts open at ?p=ID, with no language in the URL. Polylang
+	 * takes it from the post only for previews and otherwise wraps the translation
+	 * in the default language's menus.
+	 *
+	 * @param \PLL_Language|false $language
+	 * @return \PLL_Language|false
+	 */
+	public static function language_of_requested_post( $language ) {
+		if ( wp_doing_ajax() ) {
+			return $language;
+		}
+
+		foreach ( [ 'p', 'page_id' ] as $var ) {
+			// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- only picks the language to show.
+			$post_id = isset( $_GET[ $var ] ) && is_numeric( $_GET[ $var ] ) ? (int) $_GET[ $var ] : 0;
+
+			if ( $post_id ) {
+				return pll_get_post_language( $post_id, OBJECT ) ?: $language;
+			}
+		}
+
+		return $language;
+	}
+
 	/** Logo and other home links would otherwise bounce off the redirect above. */
 	public static function untranslated_front_home( $url, $path ) {
 		if ( is_admin() || ( $path !== '' && $path !== '/' ) || ! did_action( 'pll_language_defined' ) ) {
@@ -411,39 +435,6 @@ final class Frontend {
 		}
 
 		return '';
-	}
-
-	public static function fix_admin_bar_edit_link( $wp_admin_bar ): void {
-		if ( is_admin() ) {
-			return;
-		}
-
-		$node       = $wp_admin_bar->get_node( 'edit' );
-		$queried_id = get_queried_object_id() ?: get_the_ID();
-
-		if ( ! $node || empty( $node->href ) || ! $queried_id || ! is_singular() ) {
-			return;
-		}
-
-		$current   = Config::current_language();
-		$post_lang = pll_get_post_language( $queried_id, 'slug' );
-
-		if ( ! $post_lang || $post_lang === $current ) {
-			return;
-		}
-
-		$translated = (int) pll_get_post( $queried_id, $current );
-
-		if ( ! $translated || ! current_user_can( 'edit_post', $translated ) ) {
-			return;
-		}
-
-		$edit_link = get_edit_post_link( $translated );
-
-		if ( $edit_link ) {
-			$node->href = $edit_link;
-			$wp_admin_bar->add_node( (array) $node );
-		}
 	}
 
 	/**

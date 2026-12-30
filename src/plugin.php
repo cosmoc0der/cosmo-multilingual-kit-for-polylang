@@ -32,8 +32,9 @@ final class Plugin {
 	public static function boot(): void {
 		Config::init();
 
-		// Polylang builds and caches its languages before modules start.
+		// Polylang builds its languages and picks the current one before modules start.
 		add_filter( 'pll_additional_language_data', [ Frontend::class, 'home_without_trailing_slash' ], 20 );
+		add_filter( 'pll_get_current_language', [ Frontend::class, 'language_of_requested_post' ] );
 
 		// The theme hooks its config while functions.php loads, so modules start right after that.
 		add_action( 'after_setup_theme', [ self::class, 'init_modules' ], 20 );

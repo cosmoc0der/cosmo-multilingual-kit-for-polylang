@@ -4,7 +4,7 @@ Tags: polylang, multilingual, translation, slugs, acf
 Requires at least: 6.4
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.4.3
+Stable tag: 1.4.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -133,6 +133,10 @@ Language as a directory (with or without `/language/`), as a subdomain, or as a 
 No. WooCommerce keeps product data outside post meta, so a plain copy would give a broken product.
 
 == Changelog ==
+
+= 1.4.4 =
+* Fixed: a draft or scheduled translation opened at ?p=ID showed the default language's menus, and Edit in the admin bar led to the default language's post.
+* Fixed: a percent sign followed by two digits (%18) was dropped from a translated image alt on save.
 
 = 1.4.3 =
 * Fixed: an ACF repeater or flexible content left without rows on a per-language options page did not fall back to the default language.
